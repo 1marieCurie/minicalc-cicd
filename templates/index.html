@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>MiniCalc</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            background: #eef2f7;
+            font-family: "Segoe UI", sans-serif;
+            color: #243b59;
+        }
+
+        main {
+            max-width: 520px;
+            margin: 80px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px #243b5915;
+        }
+
+        small {
+            color: #587ba6;
+            letter-spacing: 3px;
+        }
+
+        h1 {
+            font-size: 44px;
+            margin: 12px 0;
+        }
+
+        p { color: #718096; }
+
+        input, select, button {
+            width: 100%;
+            padding: 14px;
+            margin: 8px 0;
+            border: 1px solid #dbe2eb;
+            border-radius: 9px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #243b59;
+            color: white;
+            cursor: pointer;
+        }
+
+        #result {
+            background: #243b59;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 12px;
+            font-size: 32px;
+        }
+
+        footer {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 12px;
+            color: #8492a6;
+        }
+    </style>
+</head>
+
+<body>
+<main>
+    <small>DEVOPS PROJECT 02</small>
+    <h1>MiniCalc</h1>
+
+    <p>Une petite application, un pipeline complet.</p>
+
+    <input id="a" type="number" step="any"
+           placeholder="Nombre A">
+
+    <input id="b" type="number" step="any"
+           placeholder="Nombre B">
+
+    <select id="operation">
+        <option value="add">Addition (+)</option>
+        <option value="subtract">Soustraction (-)</option>
+        <option value="multiply">Multiplication (×)</option>
+        <option value="divide">Division (÷)</option>
+    </select>
+
+    <button onclick="calculate()">Calculer</button>
+
+    <div id="result">0</div>
+
+    <footer>Flask · Pytest · Jenkins · Docker</footer>
+</main>
+
+<script>
+    async function calculate() {
+        const output = document.getElementById("result");
+        const a = document.getElementById("a").value;
+        const b = document.getElementById("b").value;
+
+        if (a === "" || b === "") {
+            output.textContent = "Saisir deux nombres";
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/calculate", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    a: Number(a),
+                    b: Number(b),
+                    operation: document
+                        .getElementById("operation").value
+                })
+            });
+
+            const data = await response.json();
+
+            output.textContent = response.ok
+                ? data.result
+                : data.error;
+
+        } catch (error) {
+            output.textContent = "Erreur de connexion";
+        }
+    }
+</script>
+</body>
+</html>
